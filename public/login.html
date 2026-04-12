@@ -38,7 +38,6 @@
             overflow: hidden;
         }
 
-        /* Animated background elements */
         .bg-elements {
             position: fixed;
             top: 0;
@@ -105,7 +104,6 @@
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
         }
 
-        /* Left Panel */
         .panel-left {
             display: none;
             width: 40%;
@@ -193,7 +191,6 @@
             transform: translateY(-3px);
         }
 
-        /* Right Panel - Form */
         .panel-right {
             width: 100%;
             padding: 60px 50px;
@@ -471,7 +468,6 @@
     </div>
 
     <div class="container">
-        <!-- Left Panel -->
         <div class="panel-left">
             <div class="panel-left-content">
                 <div class="hotel-icon">🏨</div>
@@ -483,9 +479,7 @@
             </div>
         </div>
 
-        <!-- Right Panel - Forms -->
         <div class="panel-right">
-            <!-- Login Form -->
             <div id="loginSection" class="form-section active">
                 <div class="form-header">
                     <h1>Welcome Back</h1>
@@ -518,7 +512,6 @@
                 </div>
             </div>
 
-            <!-- Register Form -->
             <div id="registerSection" class="form-section">
                 <div class="form-header">
                     <h1>Join Us</h1>
@@ -624,7 +617,6 @@
             const password = document.getElementById('loginPassword').value.trim();
             const formError = document.getElementById('loginFormError');
 
-            // Validation
             if (!email) {
                 document.getElementById('loginEmailError').textContent = 'Email is required';
                 document.getElementById('loginEmailError').style.display = 'block';
@@ -694,7 +686,6 @@
             const confirmPassword = document.getElementById('registerConfirmPassword').value.trim();
             const formError = document.getElementById('registerFormError');
 
-            // Validation
             if (!name) {
                 document.getElementById('registerNameError').textContent = 'Full name is required';
                 document.getElementById('registerNameError').style.display = 'block';

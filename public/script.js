@@ -1,4 +1,3 @@
-// Initialize user session
 function initializeUserSession() {
     const user = JSON.parse(localStorage.getItem('user'));
     const userMenuContainer = document.getElementById('user-menu');
@@ -175,10 +174,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('display-price').textContent = `₹${selectedRoom.price * nights}`;
     }
 
-    // Handle navbar scroll effect
     const isHomePage = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
 
-    // Mobile navigation toggle
     if (navToggle && navLinks) {
         navToggle.addEventListener('click', () => {
             const isOpen = navLinks.classList.toggle('open');
@@ -216,12 +213,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Ensure navbar is scrolled on other pages
     if (!isHomePage && navbar) {
         navbar.classList.add('scrolled');
     }
 
-    // Fetch and display rooms only if roomsGrid exists
     if (roomsGrid) {
         async function fetchRooms() {
             try {
@@ -263,7 +258,6 @@ document.addEventListener('DOMContentLoaded', () => {
         fetchRooms();
     }
 
-    // Modal Handling
     if (bookingModal) {
         window.openBookingModal = (room) => {
             const user = JSON.parse(localStorage.getItem('user'));
@@ -324,7 +318,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // Handle Form Submission
     if (bookingForm) {
         bookingForm.onsubmit = async (e) => {
             e.preventDefault();
