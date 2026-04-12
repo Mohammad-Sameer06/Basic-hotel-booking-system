@@ -228,6 +228,37 @@
             position: relative;
         }
 
+        .password-group {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--text-light);
+            transition: var(--transition);
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+        }
+
+        .password-group input[type="password"],
+        .password-group input[type="text"] {
+            padding-right: 50px;
+        }
+
         label {
             display: block;
             color: var(--text);
@@ -318,7 +349,49 @@
             font-size: 12px;
             margin-top: 8px;
             display: none;
-            font-weight: 500;
+            font-weight: 600;
+            padding: 10px 12px;
+            background: #ffebee;
+            border-left: 4px solid #d32f2f;
+            border-radius: 6px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .success {
+            color: #2e7d32;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+            font-weight: 600;
+            padding: 12px 14px;
+            background: #e8f5e9;
+            border-left: 4px solid #2e7d32;
+            border-radius: 6px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .form-error {
+            padding: 14px 16px;
+            background: #ffebee;
+            border-left: 4px solid #d32f2f;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #d32f2f;
+            font-weight: 600;
+            font-size: 13px;
+            display: none;
+            animation: slideIn 0.3s ease;
         }
 
         .toggle-text {
@@ -419,6 +492,8 @@
                     <p>Sign in to your Grand Vista account</p>
                 </div>
 
+                <div class="form-error" id="loginFormError"></div>
+
                 <form id="loginForm">
                     <div class="form-group">
                         <label for="loginEmail">Email Address</label>
@@ -428,12 +503,14 @@
 
                     <div class="form-group">
                         <label for="loginPassword">Password</label>
-                        <input type="password" id="loginPassword" name="password" placeholder="••••••••" required>
+                        <div class="password-group">
+                            <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required>
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword')">👁️</button>
+                        </div>
                         <div class="error" id="loginPasswordError"></div>
                     </div>
 
                     <button type="submit" class="btn btn-primary">Sign In</button>
-                    <div class="error" id="loginError"></div>
                 </form>
 
                 <div class="toggle-text">
@@ -447,6 +524,8 @@
                     <h1>Join Us</h1>
                     <p>Create your Grand Vista account today</p>
                 </div>
+
+                <div class="form-error" id="registerFormError"></div>
 
                 <form id="registerForm">
                     <div class="form-group">
@@ -463,18 +542,23 @@
 
                     <div class="form-group">
                         <label for="registerPassword">Password</label>
-                        <input type="password" id="registerPassword" name="password" placeholder="••••••••" required>
+                        <div class="password-group">
+                            <input type="password" id="registerPassword" name="password" placeholder="Enter your password" required>
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('registerPassword')">👁️</button>
+                        </div>
                         <div class="error" id="registerPasswordError"></div>
                     </div>
 
                     <div class="form-group">
                         <label for="registerConfirmPassword">Confirm Password</label>
-                        <input type="password" id="registerConfirmPassword" name="confirmPassword" placeholder="••••••••" required>
+                        <div class="password-group">
+                            <input type="password" id="registerConfirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('registerConfirmPassword')">👁️</button>
+                        </div>
                         <div class="error" id="registerConfirmError"></div>
                     </div>
 
                     <button type="submit" class="btn btn-primary">Create Account</button>
-                    <div class="error" id="registerError"></div>
                 </form>
 
                 <div class="toggle-text">
@@ -485,6 +569,12 @@
     </div>
 
     <script>
+        function togglePasswordVisibility(fieldId) {
+            const field = document.getElementById(fieldId);
+            const isPassword = field.type === 'password';
+            field.type = isPassword ? 'text' : 'password';
+        }
+
         function toggleForms() {
             const loginSection = document.getElementById('loginSection');
             const registerSection = document.getElementById('registerSection');
@@ -496,54 +586,88 @@
             registerSection.classList.toggle('active');
             
             toggleText.textContent = isLoginActive ? 'Sign In' : 'Create Account';
-            clearErrors();
+            clearAllErrors();
         }
 
-        function clearErrors() {
-            document.querySelectorAll('.error').forEach(e => e.style.display = 'none');
+        function clearAllErrors() {
+            document.querySelectorAll('.error, .form-error').forEach(e => e.style.display = 'none');
         }
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            clearErrors();
+            clearAllErrors();
 
-            const email = document.getElementById('loginEmail').value;
-            const password = document.getElementById('loginPassword').value;
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const formError = document.getElementById('loginFormError');
+
+            // Validation
+            if (!email) {
+                document.getElementById('loginEmailError').textContent = 'Email is required';
+                document.getElementById('loginEmailError').style.display = 'block';
+                return;
+            }
+
+            if (!password) {
+                document.getElementById('loginPasswordError').textContent = 'Password is required';
+                document.getElementById('loginPasswordError').style.display = 'block';
+                return;
+            }
 
             try {
-                const response = await fetch('/api/login', {
+                const response = await fetch('http://localhost:4000/api/login', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify({ email, password })
                 });
 
-                const data = await response.json();
-
-                if (response.ok) {
-                    localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = 'http://localhost:4000/index.html';
-                } else {
-                    document.getElementById('loginError').textContent = data.error || 'Login failed';
-                    document.getElementById('loginError').style.display = 'block';
+                if (!response.ok) {
+                    const data = await response.json();
+                    formError.textContent = data.error || 'Login failed. Please check your credentials.';
+                    formError.style.display = 'block';
+                    return;
                 }
+
+                const data = await response.json();
+                localStorage.setItem('user', JSON.stringify(data.user));
+                formError.textContent = '';
+                formError.style.display = 'none';
+                window.location.href = 'http://localhost:4000/index.html';
             } catch (error) {
-                document.getElementById('loginError').textContent = 'An error occurred';
-                document.getElementById('loginError').style.display = 'block';
+                console.error('Login error:', error);
+                formError.textContent = 'Connection error. Make sure the server is running on localhost:4000';
+                formError.style.display = 'block';
             }
         });
 
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            clearErrors();
+            clearAllErrors();
 
-            const name = document.getElementById('registerName').value;
-            const email = document.getElementById('registerEmail').value;
-            const password = document.getElementById('registerPassword').value;
-            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+            const confirmPassword = document.getElementById('registerConfirmPassword').value.trim();
+            const formError = document.getElementById('registerFormError');
 
-            if (password !== confirmPassword) {
-                document.getElementById('registerConfirmError').textContent = 'Passwords do not match';
-                document.getElementById('registerConfirmError').style.display = 'block';
+            // Validation
+            if (!name) {
+                document.getElementById('registerNameError').textContent = 'Full name is required';
+                document.getElementById('registerNameError').style.display = 'block';
+                return;
+            }
+
+            if (!email) {
+                document.getElementById('registerEmailError').textContent = 'Email is required';
+                document.getElementById('registerEmailError').style.display = 'block';
+                return;
+            }
+
+            if (!password) {
+                document.getElementById('registerPasswordError').textContent = 'Password is required';
+                document.getElementById('registerPasswordError').style.display = 'block';
                 return;
             }
 
@@ -553,25 +677,43 @@
                 return;
             }
 
+            if (!confirmPassword) {
+                document.getElementById('registerConfirmError').textContent = 'Please confirm your password';
+                document.getElementById('registerConfirmError').style.display = 'block';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                document.getElementById('registerConfirmError').textContent = 'Passwords do not match';
+                document.getElementById('registerConfirmError').style.display = 'block';
+                return;
+            }
+
             try {
-                const response = await fetch('/api/register', {
+                const response = await fetch('http://localhost:4000/api/register', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify({ name, email, password })
                 });
 
-                const data = await response.json();
-
-                if (response.ok) {
-                    localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = 'http://localhost:4000/index.html';
-                } else {
-                    document.getElementById('registerError').textContent = data.error || 'Registration failed';
-                    document.getElementById('registerError').style.display = 'block';
+                if (!response.ok) {
+                    const data = await response.json();
+                    formError.textContent = data.error || 'Registration failed. Please try again.';
+                    formError.style.display = 'block';
+                    return;
                 }
+
+                const data = await response.json();
+                localStorage.setItem('user', JSON.stringify(data.user));
+                formError.textContent = '';
+                formError.style.display = 'none';
+                window.location.href = 'http://localhost:4000/index.html';
             } catch (error) {
-                document.getElementById('registerError').textContent = 'An error occurred';
-                document.getElementById('registerError').style.display = 'block';
+                console.error('Registration error:', error);
+                formError.textContent = 'Connection error. Make sure the server is running on localhost:4000';
+                formError.style.display = 'block';
             }
         });
     </script>

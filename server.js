@@ -7,7 +7,19 @@ const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Add CORS headers for API
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Accept');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    if (req.method === 'OPTIONS') {
+        return res.sendStatus(200);
+    }
+    next();
+});
 
 // Helper function to hash passwords (simple hashing)
 function hashPassword(password) {
@@ -36,91 +48,126 @@ function writeUsers(users) {
 
 // API to register
 app.post('/api/register', (req, res) => {
-    const { name, email, password } = req.body;
+    try {
+        const { name, email, password } = req.body;
 
-    if (!name || !email || !password) {
-        return res.status(400).json({ error: 'Missing required fields' });
+        if (!name || !email || !password) {
+            return res.status(400).json({ error: 'Missing required fields' });
+        }
+
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ error: 'Invalid email format' });
+        }
+
+        const users = readUsers();
+        
+        if (users.find(u => u.email === email)) {
+            return res.status(400).json({ error: 'Email already registered' });
+        }
+
+        const newUser = {
+            id: Date.now(),
+            name,
+            email,
+            passwordHash: hashPassword(password),
+            createdAt: new Date()
+        };
+
+        users.push(newUser);
+        writeUsers(users);
+
+        res.status(201).json({ 
+            message: 'Registration successful!',
+            user: { id: newUser.id, name: newUser.name, email: newUser.email }
+        });
+    } catch (error) {
+        console.error('Registration error:', error);
+        res.status(500).json({ error: 'Server error. Please try again.' });
     }
-
-    const users = readUsers();
-    
-    if (users.find(u => u.email === email)) {
-        return res.status(400).json({ error: 'Email already registered' });
-    }
-
-    const newUser = {
-        id: Date.now(),
-        name,
-        email,
-        passwordHash: hashPassword(password),
-        createdAt: new Date()
-    };
-
-    users.push(newUser);
-    writeUsers(users);
-
-    res.status(201).json({ 
-        message: 'Registration successful!',
-        user: { id: newUser.id, name: newUser.name, email: newUser.email }
-    });
 });
 
 // API to login
 app.post('/api/login', (req, res) => {
-    const { email, password } = req.body;
+    try {
+        const { email, password } = req.body;
 
-    if (!email || !password) {
-        return res.status(400).json({ error: 'Missing email or password' });
+        if (!email || !password) {
+            return res.status(400).json({ error: 'Missing email or password' });
+        }
+
+        const users = readUsers();
+        const user = users.find(u => u.email === email);
+
+        if (!user || !verifyPassword(password, user.passwordHash)) {
+            return res.status(401).json({ error: 'Invalid email or password' });
+        }
+
+        res.json({ 
+            message: 'Login successful!',
+            user: { id: user.id, name: user.name, email: user.email }
+        });
+    } catch (error) {
+        console.error('Login error:', error);
+        res.status(500).json({ error: 'Server error. Please try again.' });
     }
-
-    const users = readUsers();
-    const user = users.find(u => u.email === email);
-
-    if (!user || !verifyPassword(password, user.passwordHash)) {
-        return res.status(401).json({ error: 'Invalid email or password' });
-    }
-
-    res.json({ 
-        message: 'Login successful!',
-        user: { id: user.id, name: user.name, email: user.email }
-    });
 });
 
 // API to get rooms
-app.get('/api/rooms', (req, res ) => {
-    fs.readFile(path.join(__dirname, 'rooms.json'), 'utf8', (err, data) => {
-        if (err) {
-            return res.status(500).json({ error: 'Failed to read rooms data' });
-        }
-        res.json(JSON.parse(data));
-    });
+app.get('/api/rooms', (req, res) => {
+    try {
+        fs.readFile(path.join(__dirname, 'rooms.json'), 'utf8', (err, data) => {
+            if (err) {
+                return res.status(500).json({ error: 'Failed to read rooms data' });
+            }
+            res.json(JSON.parse(data));
+        });
+    } catch (error) {
+        console.error('Rooms error:', error);
+        res.status(500).json({ error: 'Failed to load rooms' });
+    }
 });
 
 // API to handle bookings
 app.post('/api/book', (req, res) => {
-    const { roomId, customerName, email, checkIn, checkOut } = req.body;
-    
-    if (!roomId || !customerName || !email || !checkIn || !checkOut) {
-        return res.status(400).json({ error: 'Missing booking details' });
+    try {
+        const { roomId, customerName, email, checkIn, checkOut } = req.body;
+        
+        if (!roomId || !customerName || !email || !checkIn || !checkOut) {
+            return res.status(400).json({ error: 'Missing booking details' });
+        }
+
+        const booking = {
+            id: Date.now(),
+            roomId,
+            customerName,
+            email,
+            checkIn,
+            checkOut,
+            timestamp: new Date()
+        };
+
+        console.log('New Booking:', booking);
+        
+        res.status(201).json({ message: 'Booking successful!', booking });
+    } catch (error) {
+        console.error('Booking error:', error);
+        res.status(500).json({ error: 'Booking failed. Please try again.' });
     }
+});
 
-    const booking = {
-        id: Date.now(),
-        roomId,
-        customerName,
-        email,
-        checkIn,
-        checkOut,
-        timestamp: new Date()
-    };
-
-    // For a simple backend, we'll just log the booking and return success
-    console.log('New Booking:', booking);
-    
-    // In a real app, you'd save this to a database or a file
-    res.status(201).json({ message: 'Booking successful!', booking });
+// Error handling middleware
+app.use((err, req, res, next) => {
+    console.error('Server error:', err);
+    res.status(500).json({ error: 'Internal server error' });
 });
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
+    console.log(`API endpoints:`);
+    console.log(`  - POST /api/register - Create account`);
+    console.log(`  - POST /api/login - Login`);
+    console.log(`  - GET /api/rooms - Get all rooms`);
+    console.log(`  - POST /api/book - Create booking`);
 });
