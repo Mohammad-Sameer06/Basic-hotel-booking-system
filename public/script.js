@@ -11,24 +11,24 @@ function initializeUserSession() {
         if (user) {
             userMenuContainer.innerHTML = `
                 <span class="user-name" title="${user.name}">${user.name}</span>
-                <a href="http://localhost:4000/profile.html" class="user-nav-link profile-link-icon ${isProfilePage ? 'active' : ''}" aria-label="Profile" title="Profile">
+                <a href="/profile.html" class="user-nav-link profile-link-icon ${isProfilePage ? 'active' : ''}" aria-label="Profile" title="Profile">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"></path>
                     </svg>
                 </a>
-                <a href="http://localhost:4000/bookings.html" class="user-nav-link ${isBookingsPage ? 'active' : ''}">My Bookings</a>
-                ${user.role === 'admin' ? '<a href="http://localhost:4000/admin.html" class="user-nav-link">Admin</a>' : ''}
+                <a href="/bookings.html" class="user-nav-link ${isBookingsPage ? 'active' : ''}">My Bookings</a>
+                ${user.role === 'admin' ? '<a href="/admin.html" class="user-nav-link">Admin</a>' : ''}
                 <button class="btn-logout" onclick="logout()">Logout</button>
             `;
         } else {
-            userMenuContainer.innerHTML = `<a href="http://localhost:4000/login.html" class="btn-login">Login</a>`;
+            userMenuContainer.innerHTML = `<a href="/login.html" class="btn-login">Login</a>`;
         }
     }
 }
 
 function logout() {
     localStorage.removeItem('user');
-    window.location.href = 'http://localhost:4000/index.html';
+    window.location.href = '/index.html';
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getApiBase() {
-        return 'http://localhost:4000';
+        return '';
     }
 
     async function readJsonResponse(response) {
@@ -270,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (!user) {
                 showToast('Please login to book a room', 'error');
-                window.location.href = 'http://localhost:4000/login.html';
+                window.location.href = '/login.html';
                 return;
             }
 

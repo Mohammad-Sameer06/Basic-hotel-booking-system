@@ -19,10 +19,10 @@
                 <span></span>
             </button>
             <ul class="nav-links" id="nav-links">
-                <li><a href="http://localhost:4000/index.html">Home</a></li>
-                <li><a href="http://localhost:4000/rooms.html">Rooms</a></li>
-                <li><a href="http://localhost:4000/amenities.html">Amenities</a></li>
-                <li><button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">Book Now</button></li>
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/rooms.html">Rooms</a></li>
+                <li><a href="/amenities.html">Amenities</a></li>
+                <li><button class="btn-primary" onclick="window.location.href='/rooms.html'">Book Now</button></li>
                 <li id="user-menu"></li>
             </ul>
         </div>
@@ -52,7 +52,7 @@
     <script src="script.js"></script>
     <script>
         function getApiBase() {
-            return 'http://localhost:4000';
+            return '';
         }
 
         async function readJsonResponse(response) {
@@ -126,7 +126,7 @@
         async function loadProfile() {
             const user = JSON.parse(localStorage.getItem('user') || 'null');
             if (!user || !user.email) {
-                window.location.href = 'http://localhost:4000/login.html';
+                window.location.href = '/login.html';
                 return;
             }
 
@@ -167,7 +167,7 @@
                             </div>
                         </div>
                         <div class="profile-head-actions">
-                            <a href="http://localhost:4000/bookings.html" class="btn-primary">View My Bookings</a>
+                            <a href="/bookings.html" class="btn-primary">View My Bookings</a>
                         </div>
                     </div>
                     <div class="profile-grid">
