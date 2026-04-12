@@ -1,17 +1,157 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Lucide icons
-    lucide.createIcons();
+    const fallbackRooms = [
+        {
+            id: 1,
+            name: 'Deluxe Ocean Suite',
+            description: 'Luxurious suite with a breathtaking view of the ocean, featuring a king-sized bed and premium amenities.',
+            price: 18500,
+            image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+            features: ['Ocean View', 'King Bed', 'Mini Bar', 'Free Wi-Fi']
+        },
+        {
+            id: 2,
+            name: 'Executive City View',
+            description: 'Modern room designed for business travelers, overlooking the vibrant city skyline.',
+            price: 12000,
+            image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80',
+            features: ['City View', 'Queen Bed', 'Work Desk', 'Free Wi-Fi']
+        },
+        {
+            id: 3,
+            name: 'Royal Garden Villa',
+            description: 'Private villa surrounded by lush gardens, offering peace and tranquility for your stay.',
+            price: 32000,
+            image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
+            features: ['Private Garden', 'King Bed', 'Private Pool', 'Free Wi-Fi']
+        }
+    ];
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+    }
 
     const navbar = document.querySelector('.navbar');
+    const navToggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
     const roomsGrid = document.getElementById('rooms-grid');
     const bookingModal = document.getElementById('booking-modal');
     const closeBtn = document.querySelector('.close-btn');
     const bookingForm = document.getElementById('booking-form');
+    const bookingCheckInInput = document.getElementById('booking-check-in');
+    const bookingCheckOutInput = document.getElementById('booking-check-out');
     
     let selectedRoom = null;
 
+    function getToastContainer() {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container';
+            document.body.appendChild(container);
+        }
+        return container;
+    }
+
+    function showToast(message, type = 'info') {
+        const container = getToastContainer();
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = message;
+
+        container.appendChild(toast);
+        window.setTimeout(() => {
+            toast.classList.add('show');
+        }, 20);
+
+        window.setTimeout(() => {
+            toast.classList.remove('show');
+            window.setTimeout(() => {
+                toast.remove();
+            }, 250);
+        }, 3000);
+    }
+
+    function formatDate(date) {
+        return date.toISOString().slice(0, 10);
+    }
+
+    function getBookingDates() {
+        if (bookingCheckInInput && bookingCheckOutInput && bookingCheckInInput.value && bookingCheckOutInput.value) {
+            return {
+                checkIn: bookingCheckInInput.value,
+                checkOut: bookingCheckOutInput.value
+            };
+        }
+
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        return {
+            checkIn: formatDate(today),
+            checkOut: formatDate(tomorrow)
+        };
+    }
+
+    function calculateNights(checkIn, checkOut) {
+        const d1 = new Date(checkIn);
+        const d2 = new Date(checkOut);
+        return Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    function updateBookingPrice() {
+        if (!selectedRoom || !bookingCheckInInput || !bookingCheckOutInput) {
+            return;
+        }
+
+        const checkIn = bookingCheckInInput.value;
+        const checkOut = bookingCheckOutInput.value;
+
+        if (!checkIn || !checkOut) {
+            document.getElementById('display-price').textContent = '-';
+            return;
+        }
+
+        const nights = calculateNights(checkIn, checkOut);
+        if (nights <= 0) {
+            document.getElementById('display-price').textContent = 'Select valid dates';
+            return;
+        }
+
+        document.getElementById('display-price').textContent = `₹${selectedRoom.price * nights}`;
+    }
+
     // Handle navbar scroll effect
     const isHomePage = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
+
+    // Mobile navigation toggle
+    if (navToggle && navLinks) {
+        navToggle.addEventListener('click', () => {
+            const isOpen = navLinks.classList.toggle('open');
+            navToggle.classList.toggle('open', isOpen);
+            navToggle.setAttribute('aria-expanded', String(isOpen));
+            document.body.classList.toggle('menu-open', isOpen);
+        });
+
+        navLinks.querySelectorAll('a, button').forEach((el) => {
+            el.addEventListener('click', () => {
+                navLinks.classList.remove('open');
+                navToggle.classList.remove('open');
+                navToggle.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('menu-open');
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                navLinks.classList.remove('open');
+                navToggle.classList.remove('open');
+                navToggle.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('menu-open');
+            }
+        });
+    }
     
     window.addEventListener('scroll', () => {
         if (isHomePage) {
@@ -33,10 +173,18 @@ document.addEventListener('DOMContentLoaded', () => {
         async function fetchRooms() {
             try {
                 const response = await fetch('/api/rooms');
+                if (!response.ok) {
+                    throw new Error(`Failed to load rooms (${response.status})`);
+                }
                 const rooms = await response.json();
+                if (!Array.isArray(rooms) || rooms.length === 0) {
+                    roomsGrid.innerHTML = '<p class="text-center">No rooms available right now.</p>';
+                    return;
+                }
                 displayRooms(rooms);
             } catch (error) {
-                console.error('Error fetching rooms:', error);
+                showToast('Rooms service unavailable. Showing fallback rooms.', 'error');
+                displayRooms(fallbackRooms);
             }
         }
 
@@ -65,27 +213,42 @@ document.addEventListener('DOMContentLoaded', () => {
     // Modal Handling
     if (bookingModal) {
         window.openBookingModal = (room) => {
-            const checkIn = document.getElementById('check-in').value;
-            const checkOut = document.getElementById('check-out').value;
-            
-            if (!checkIn || !checkOut) {
-                alert('Please select check-in and check-out dates first.');
-                return;
-            }
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
 
             selectedRoom = room;
             document.getElementById('selected-room-name').textContent = room.name;
             document.getElementById('room-id').value = room.id;
-            document.getElementById('display-dates').textContent = `${checkIn} to ${checkOut}`;
-            
-            // Calculate nights and price
-            const d1 = new Date(checkIn);
-            const d2 = new Date(checkOut);
-            const nights = Math.max(1, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)));
-            document.getElementById('display-price').textContent = `₹${room.price * nights}`;
+
+            if (bookingCheckInInput && bookingCheckOutInput) {
+                bookingCheckInInput.value = formatDate(today);
+                bookingCheckOutInput.value = formatDate(tomorrow);
+                bookingCheckInInput.min = formatDate(today);
+                bookingCheckOutInput.min = formatDate(tomorrow);
+            }
+
+            updateBookingPrice();
             
             bookingModal.classList.add('active');
         };
+
+        if (bookingCheckInInput && bookingCheckOutInput) {
+            bookingCheckInInput.addEventListener('change', () => {
+                if (bookingCheckOutInput.value && bookingCheckOutInput.value <= bookingCheckInInput.value) {
+                    const nextDay = new Date(bookingCheckInInput.value);
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    bookingCheckOutInput.value = formatDate(nextDay);
+                }
+
+                const nextDay = new Date(bookingCheckInInput.value);
+                nextDay.setDate(nextDay.getDate() + 1);
+                bookingCheckOutInput.min = formatDate(nextDay);
+                updateBookingPrice();
+            });
+
+            bookingCheckOutInput.addEventListener('change', updateBookingPrice);
+        }
 
         if (closeBtn) {
             closeBtn.onclick = () => {
@@ -104,13 +267,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bookingForm) {
         bookingForm.onsubmit = async (e) => {
             e.preventDefault();
+            const { checkIn, checkOut } = getBookingDates();
+
+            if (!checkIn || !checkOut) {
+                showToast('Please select check-in and check-out dates.', 'error');
+                return;
+            }
+
+            if (calculateNights(checkIn, checkOut) <= 0) {
+                showToast('Check-out date must be after check-in date.', 'error');
+                return;
+            }
             
             const bookingData = {
                 roomId: document.getElementById('room-id').value,
                 customerName: document.getElementById('customer-name').value,
                 email: document.getElementById('customer-email').value,
-                checkIn: document.getElementById('check-in').value,
-                checkOut: document.getElementById('check-out').value
+                checkIn,
+                checkOut
             };
 
             try {
@@ -123,29 +297,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 const result = await response.json();
                 
                 if (response.ok) {
-                    alert('Booking Confirmed! Thank you for choosing Grand Vista.');
+                    showToast('Booking confirmed. Thank you for choosing Grand Vista.', 'success');
                     bookingModal.classList.remove('active');
                     bookingForm.reset();
                 } else {
-                    alert('Error: ' + result.error);
+                    showToast(result.error || 'Booking failed. Please try again.', 'error');
                 }
             } catch (error) {
-                console.error('Error submitting booking:', error);
-                alert('Something went wrong. Please try again.');
+                showToast('Something went wrong. Please try again.', 'error');
             }
         };
     }
 
-    // Set default dates only if date inputs exist
-    const checkInInput = document.getElementById('check-in');
-    const checkOutInput = document.getElementById('check-out');
-    
-    if (checkInInput && checkOutInput) {
+    if (bookingCheckInInput && bookingCheckOutInput) {
         const today = new Date();
         const tomorrow = new Date(today);
         tomorrow.setDate(tomorrow.getDate() + 1);
-        
-        checkInInput.valueAsDate = today;
-        checkOutInput.valueAsDate = tomorrow;
+
+        bookingCheckInInput.value = formatDate(today);
+        bookingCheckOutInput.value = formatDate(tomorrow);
+        bookingCheckInInput.min = formatDate(today);
+        bookingCheckOutInput.min = formatDate(tomorrow);
     }
 });

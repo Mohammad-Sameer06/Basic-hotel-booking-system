@@ -14,11 +14,16 @@
     <nav class="navbar scrolled">
         <div class="container">
             <div class="logo">Grand<span>Vista</span></div>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="rooms.html" class="active">Rooms</a></li>
-                <li><a href="amenities.html">Amenities</a></li>
-                <li><button class="btn-primary">Book Now</button></li>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="http://localhost:4000/index.html">Home</a></li>
+                <li><a href="http://localhost:4000/rooms.html" class="active">Rooms</a></li>
+                <li><a href="http://localhost:4000/amenities.html">Amenities</a></li>
+                <li><button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">Book Now</button></li>
             </ul>
         </div>
     </nav>
@@ -29,31 +34,6 @@
             <p>Select from our range of premium suites and rooms for an unforgettable stay.</p>
         </div>
     </header>
-
-    <section class="booking-filter-section">
-        <div class="container">
-            <div class="booking-search">
-                <div class="search-item">
-                    <label>Check In</label>
-                    <input type="date" id="check-in">
-                </div>
-                <div class="search-item">
-                    <label>Check Out</label>
-                    <input type="date" id="check-out">
-                </div>
-                <div class="search-item">
-                    <label>Guests</label>
-                    <select id="guests">
-                        <option>1 Guest</option>
-                        <option>2 Guests</option>
-                        <option>3 Guests</option>
-                        <option>4+ Guests</option>
-                    </select>
-                </div>
-                <button class="btn-primary" id="search-btn">Update Search</button>
-            </div>
-        </div>
-    </section>
 
     <section class="rooms-section">
         <div class="container">
@@ -83,9 +63,15 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Date</label>
-                        <p id="display-dates"></p>
+                        <label>Check In</label>
+                        <input type="date" id="booking-check-in" required>
                     </div>
+                    <div class="form-group">
+                        <label>Check Out</label>
+                        <input type="date" id="booking-check-out" required>
+                    </div>
+                </div>
+                <div class="form-row">
                     <div class="form-group">
                         <label>Total Price</label>
                         <p id="display-price" class="price-highlight"></p>

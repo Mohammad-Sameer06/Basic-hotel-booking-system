@@ -22,5 +22,77 @@
     "price": 32000,
     "image": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80",
     "features": ["Private Garden", "King Bed", "Private Pool", "Free Wi-Fi"]
+  },
+  {
+    "id": 4,
+    "name": "Mountain Retreat Cabin",
+    "description": "Cozy wooden cabin nestled in the mountains, perfect for a peaceful getaway with stunning nature views.",
+    "price": 9500,
+    "image": "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=80",
+    "features": ["Mountain View", "Twin Beds", "Fireplace", "Free Wi-Fi"]
+  },
+  {
+    "id": 5,
+    "name": "Premium Penthouse Suite",
+    "description": "Exclusive top-floor penthouse with panoramic city views, a private terrace, and world-class amenities.",
+    "price": 55000,
+    "image": "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80",
+    "features": ["Panoramic View", "King Bed", "Private Terrace", "Jacuzzi", "Free Wi-Fi"]
+  },
+  {
+    "id": 6,
+    "name": "Family Lagoon Suite",
+    "description": "Spacious two-bedroom suite ideal for families, with a relaxing lagoon-facing balcony and lounge area.",
+    "price": 22800,
+    "image": "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=800&q=80",
+    "features": ["Lagoon View", "2 Bedrooms", "Sofa Lounge", "Kids Friendly", "Free Wi-Fi"]
+  },
+  {
+    "id": 7,
+    "name": "Sunset Terrace Room",
+    "description": "Elegant room featuring a private terrace where you can unwind with panoramic sunset views every evening.",
+    "price": 16800,
+    "image": "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=800&q=80",
+    "features": ["Sunset View", "Queen Bed", "Private Terrace", "Rain Shower", "Free Wi-Fi"]
+  },
+  {
+    "id": 8,
+    "name": "Wellness Spa Loft",
+    "description": "Contemporary loft with in-room wellness features, including a steam shower and curated aromatherapy setup.",
+    "price": 27400,
+    "image": "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80",
+    "features": ["Steam Shower", "King Bed", "Aromatherapy", "Smart Lighting", "Free Wi-Fi"]
+  },
+  {
+    "id": 9,
+    "name": "Horizon Club Room",
+    "description": "Stylish club-level room with executive lounge access, evening refreshments, and skyline views.",
+    "price": 19800,
+    "image": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80",
+    "features": ["Club Access", "Queen Bed", "City Skyline", "Evening Snacks", "Free Wi-Fi"]
+  },
+  {
+    "id": 10,
+    "name": "Grand Family Residence",
+    "description": "Large residence-style suite with separate living area, ideal for long stays and family vacations.",
+    "price": 29800,
+    "image": "https://images.unsplash.com/photo-1455587734955-081b22074882?auto=format&fit=crop&w=800&q=80",
+    "features": ["2 Bedrooms", "Living Area", "Dining Nook", "Family Friendly", "Free Wi-Fi"]
+  },
+  {
+    "id": 11,
+    "name": "Romantic Moonlight Suite",
+    "description": "Intimate suite crafted for couples, with mood lighting, soaking tub, and private dining setup.",
+    "price": 24600,
+    "image": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+    "features": ["Couple Suite", "King Bed", "Soaking Tub", "Private Dining", "Free Wi-Fi"]
+  },
+  {
+    "id": 12,
+    "name": "Business Elite Studio",
+    "description": "Minimal and modern studio designed for productivity, with ergonomic workspace and fast connectivity.",
+    "price": 15400,
+    "image": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80",
+    "features": ["Ergonomic Desk", "Smart TV", "Espresso Machine", "Express Laundry", "Free Wi-Fi"]
   }
 ]

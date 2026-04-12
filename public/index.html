@@ -14,11 +14,16 @@
     <nav class="navbar">
         <div class="container">
             <div class="logo">Grand<span>Vista</span></div>
-            <ul class="nav-links">
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="rooms.html">Rooms</a></li>
-                <li><a href="amenities.html">Amenities</a></li>
-                <li><button class="btn-primary" onclick="window.location.href='rooms.html'">Book Now</button></li>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="http://localhost:4000/index.html" class="active">Home</a></li>
+                <li><a href="http://localhost:4000/rooms.html">Rooms</a></li>
+                <li><a href="http://localhost:4000/amenities.html">Amenities</a></li>
+                <li><button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">Book Now</button></li>
             </ul>
         </div>
     </nav>
@@ -29,8 +34,8 @@
             <h1 class="reveal-text">Experience Luxury Beyond Expectations</h1>
             <p class="reveal-text delay-1">Indulge in a world of elegance and comfort. Your perfect getaway awaits.</p>
             <div class="hero-btns reveal-text delay-2">
-                <button class="btn-primary" onclick="window.location.href='rooms.html'">Explore Rooms</button>
-                <button class="btn-outline" onclick="window.location.href='amenities.html'">View Amenities</button>
+                <button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">Explore Rooms</button>
+                <button class="btn-outline" onclick="window.location.href='http://localhost:4000/amenities.html'">View Amenities</button>
             </div>
         </div>
     </header>
@@ -42,6 +47,72 @@
                 <div class="divider"></div>
             </div>
             <p class="section-desc">Nestled in the heart of the city, Grand Vista offers a sanctuary of peace and luxury. From our ocean-view suites to our Michelin-starred dining, every detail is crafted to provide you with an unforgettable experience.</p>
+        </div>
+    </section>
+
+    <section class="home-featured-rooms">
+        <div class="container">
+            <div class="section-header text-center">
+                <h2>Featured Stays</h2>
+                <div class="divider"></div>
+            </div>
+            <div class="featured-rooms-grid">
+                <article class="featured-room-card">
+                    <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80" alt="Deluxe Ocean Suite">
+                    <div class="featured-room-content">
+                        <p class="featured-tag">Most Loved</p>
+                        <h3>Deluxe Ocean Suite</h3>
+                        <p>Wake up to uninterrupted sea views, premium bedding, and a private lounge space.</p>
+                        <button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">View Room</button>
+                    </div>
+                </article>
+                <article class="featured-room-card">
+                    <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80" alt="Premium Penthouse Suite">
+                    <div class="featured-room-content">
+                        <p class="featured-tag">Signature Suite</p>
+                        <h3>Premium Penthouse Suite</h3>
+                        <p>Enjoy skyline panoramas, private terrace moments, and elevated five-star comfort.</p>
+                        <button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">View Room</button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="exclusive-offers">
+        <div class="container">
+            <div class="section-header text-center">
+                <h2>Exclusive Offers</h2>
+                <div class="divider"></div>
+            </div>
+            <div class="offers-grid">
+                <article class="offer-card">
+                    <p class="offer-badge">Weekend Special</p>
+                    <h3>Stay 2 Nights, Save 20%</h3>
+                    <p>Book any premium room from Friday to Sunday and enjoy complimentary breakfast with late checkout.</p>
+                    <button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">Claim Offer</button>
+                </article>
+                <article class="offer-card">
+                    <p class="offer-badge">Family Deal</p>
+                    <h3>Kids Stay Free</h3>
+                    <p>Family suites include free stay for up to two kids and access to curated indoor activities.</p>
+                    <button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">View Family Rooms</button>
+                </article>
+                <article class="offer-card">
+                    <p class="offer-badge">Wellness Escape</p>
+                    <h3>Spa + Suite Package</h3>
+                    <p>Combine your stay with a wellness session and receive a signature spa treatment at special pricing.</p>
+                    <button class="btn-primary" onclick="window.location.href='http://localhost:4000/amenities.html'">Explore Wellness</button>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-cta">
+        <div class="container home-cta-content">
+            <h2>Plan Your Stay Today</h2>
+            <p>Secure your preferred suite now and experience premium comfort at Grand Vista.</p>
+            <button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">Book Your Room</button>
         </div>
     </section>
 

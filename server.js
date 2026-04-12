@@ -4,13 +4,13 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 4000;
 
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // API to get rooms
-app.get('/api/rooms', (req, res) => {
+app.get('/api/rooms', (req, res ) => {
     fs.readFile(path.join(__dirname, 'rooms.json'), 'utf8', (err, data) => {
         if (err) {
             return res.status(500).json({ error: 'Failed to read rooms data' });

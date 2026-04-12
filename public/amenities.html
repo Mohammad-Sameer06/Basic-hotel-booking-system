@@ -14,11 +14,16 @@
     <nav class="navbar scrolled">
         <div class="container">
             <div class="logo">Grand<span>Vista</span></div>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="rooms.html">Rooms</a></li>
-                <li><a href="amenities.html" class="active">Amenities</a></li>
-                <li><button class="btn-primary">Book Now</button></li>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="http://localhost:4000/index.html">Home</a></li>
+                <li><a href="http://localhost:4000/rooms.html">Rooms</a></li>
+                <li><a href="http://localhost:4000/amenities.html" class="active">Amenities</a></li>
+                <li><button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">Book Now</button></li>
             </ul>
         </div>
     </nav>
@@ -62,6 +67,21 @@
                     <i data-lucide="wifi" class="amenity-icon"></i>
                     <h3>High-Speed Internet</h3>
                     <p>Stay connected with complimentary ultra-fast Wi-Fi available throughout the hotel property for all our guests.</p>
+                </div>
+                <div class="amenity-card-large">
+                    <i data-lucide="car" class="amenity-icon"></i>
+                    <h3>Airport Transfer</h3>
+                    <p>Enjoy comfortable private pickup and drop service with professional chauffeurs for stress-free travel.</p>
+                </div>
+                <div class="amenity-card-large">
+                    <i data-lucide="concierge-bell" class="amenity-icon"></i>
+                    <h3>24/7 Room Service</h3>
+                    <p>Order from our curated menu anytime, with prompt in-room dining and personalized service around the clock.</p>
+                </div>
+                <div class="amenity-card-large">
+                    <i data-lucide="calendar-check" class="amenity-icon"></i>
+                    <h3>Banquet & Events</h3>
+                    <p>Host elegant celebrations and corporate events in our versatile banquet spaces with dedicated planning support.</p>
                 </div>
             </div>
         </div>
