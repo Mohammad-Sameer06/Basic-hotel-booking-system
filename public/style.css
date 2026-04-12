@@ -91,6 +91,66 @@ body {
     color: var(--primary);
 }
 
+#user-menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-name {
+    color: var(--white);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.navbar.scrolled .user-name {
+    color: var(--secondary);
+}
+
+.btn-login,
+.btn-logout {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    transition: var(--transition);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-login {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.btn-login:hover {
+    background: var(--primary-dark);
+}
+
+.btn-logout {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid var(--white);
+}
+
+.btn-logout:hover {
+    background: var(--white);
+    color: var(--primary);
+}
+
+.navbar.scrolled .btn-logout {
+    color: var(--secondary);
+    border-color: var(--secondary);
+}
+
+.navbar.scrolled .btn-logout:hover {
+    background: var(--secondary);
+    color: var(--white);
+}
+
 .nav-toggle {
     display: none;
     background: transparent;
@@ -795,6 +855,25 @@ body {
         margin-top: 6px;
         padding: 11px 14px;
         font-size: 12px;
+    }
+
+    #user-menu {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    #user-menu .user-name {
+        display: block;
+        color: var(--secondary);
+        padding: 10px 8px;
+        text-align: left;
+    }
+
+    #user-menu .btn-login,
+    #user-menu .btn-logout {
+        width: 100%;
+        text-align: center;
     }
 
     .hero {

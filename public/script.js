@@ -1,4 +1,29 @@
+// Initialize user session
+function initializeUserSession() {
+    const user = JSON.parse(localStorage.getItem('user'));
+    const userMenuContainer = document.getElementById('user-menu');
+    const navLinks = document.getElementById('nav-links');
+
+    if (userMenuContainer && navLinks) {
+        if (user) {
+            userMenuContainer.innerHTML = `
+                <span class="user-name">${user.name}</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            `;
+        } else {
+            userMenuContainer.innerHTML = `<a href="http://localhost:4000/login.html" class="btn-login">Login</a>`;
+        }
+    }
+}
+
+function logout() {
+    localStorage.removeItem('user');
+    window.location.href = 'http://localhost:4000/index.html';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initializeUserSession();
+
     const fallbackRooms = [
         {
             id: 1,
@@ -213,6 +238,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Modal Handling
     if (bookingModal) {
         window.openBookingModal = (room) => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            
+            if (!user) {
+                showToast('Please login to book a room', 'error');
+                window.location.href = 'http://localhost:4000/login.html';
+                return;
+            }
+
             const today = new Date();
             const tomorrow = new Date(today);
             tomorrow.setDate(tomorrow.getDate() + 1);
