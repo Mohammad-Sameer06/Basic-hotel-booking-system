@@ -576,9 +576,18 @@
         }
 
         function getApiBase() {
-            return window.location.origin && window.location.origin !== 'null'
-                ? window.location.origin
-                : 'http://localhost:4000';
+            return 'http://localhost:4000';
+        }
+
+        async function readJsonResponse(response) {
+            const text = await response.text();
+            if (!text) return {};
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                throw new Error(text.slice(0, 200) || 'Server returned an unexpected response');
+            }
         }
 
         function toggleForms() {
@@ -638,29 +647,34 @@
                     body: JSON.stringify({ email, password })
                 });
 
+                const data = await readJsonResponse(response);
+
                 if (!response.ok) {
-                    const data = await response.json();
                     formError.textContent = data.error || 'Login failed. Please check your credentials.';
                     formError.style.display = 'block';
                     return;
                 }
 
-                const data = await response.json();
                 localStorage.setItem('user', JSON.stringify(data.user));
                 formError.textContent = '';
                 formError.style.display = 'none';
-                window.location.href = `${getApiBase()}/index.html`;
+                window.location.href = data.user.role === 'admin'
+                    ? `${getApiBase()}/admin.html`
+                    : `${getApiBase()}/index.html`;
             } catch (error) {
                 console.error('Login error:', error);
                 const users = getStoredUsers();
                 const localUser = users.find(user => user.email === email && user.password === password);
 
                 if (localUser) {
-                    localStorage.setItem('user', JSON.stringify({
+                    const userData = {
                         id: localUser.id,
                         name: localUser.name,
-                        email: localUser.email
-                    }));
+                        email: localUser.email,
+                        role: 'user'
+                    };
+
+                    localStorage.setItem('user', JSON.stringify(userData));
                     window.location.href = `${getApiBase()}/index.html`;
                     return;
                 }
@@ -726,14 +740,14 @@
                     body: JSON.stringify({ name, email, password })
                 });
 
+                const data = await readJsonResponse(response);
+
                 if (!response.ok) {
-                    const data = await response.json();
                     formError.textContent = data.error || 'Registration failed. Please try again.';
                     formError.style.display = 'block';
                     return;
                 }
 
-                const data = await response.json();
                 localStorage.setItem('user', JSON.stringify(data.user));
                 formError.textContent = '';
                 formError.style.display = 'none';

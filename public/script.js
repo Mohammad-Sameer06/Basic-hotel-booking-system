@@ -3,11 +3,21 @@ function initializeUserSession() {
     const user = JSON.parse(localStorage.getItem('user'));
     const userMenuContainer = document.getElementById('user-menu');
     const navLinks = document.getElementById('nav-links');
+    const currentPath = window.location.pathname.toLowerCase();
+    const isProfilePage = currentPath.endsWith('/profile.html');
+    const isBookingsPage = currentPath.endsWith('/bookings.html');
 
     if (userMenuContainer && navLinks) {
         if (user) {
             userMenuContainer.innerHTML = `
-                <span class="user-name">${user.name}</span>
+                <span class="user-name" title="${user.name}">${user.name}</span>
+                <a href="http://localhost:4000/profile.html" class="user-nav-link profile-link-icon ${isProfilePage ? 'active' : ''}" aria-label="Profile" title="Profile">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"></path>
+                    </svg>
+                </a>
+                <a href="http://localhost:4000/bookings.html" class="user-nav-link ${isBookingsPage ? 'active' : ''}">My Bookings</a>
+                ${user.role === 'admin' ? '<a href="http://localhost:4000/admin.html" class="user-nav-link">Admin</a>' : ''}
                 <button class="btn-logout" onclick="logout()">Logout</button>
             `;
         } else {
@@ -119,6 +129,24 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    function getApiBase() {
+        return 'http://localhost:4000';
+    }
+
+    async function readJsonResponse(response) {
+        const text = await response.text();
+
+        if (!text) {
+            return {};
+        }
+
+        try {
+            return JSON.parse(text);
+        } catch {
+            throw new Error(text.slice(0, 200) || 'Server returned an unexpected response');
+        }
+    }
+
     function calculateNights(checkIn, checkOut) {
         const d1 = new Date(checkIn);
         const d2 = new Date(checkOut);
@@ -197,11 +225,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (roomsGrid) {
         async function fetchRooms() {
             try {
-                const response = await fetch('/api/rooms');
+                const response = await fetch(`${getApiBase()}/api/rooms`);
                 if (!response.ok) {
                     throw new Error(`Failed to load rooms (${response.status})`);
                 }
-                const rooms = await response.json();
+                const rooms = await readJsonResponse(response);
                 if (!Array.isArray(rooms) || rooms.length === 0) {
                     roomsGrid.innerHTML = '<p class="text-center">No rooms available right now.</p>';
                     return;
@@ -321,13 +349,13 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             try {
-                const response = await fetch('/api/book', {
+                const response = await fetch(`${getApiBase()}/api/book`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(bookingData)
                 });
                 
-                const result = await response.json();
+                const result = await readJsonResponse(response);
                 
                 if (response.ok) {
                     showToast('Booking confirmed. Thank you for choosing Grand Vista.', 'success');
@@ -337,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     showToast(result.error || 'Booking failed. Please try again.', 'error');
                 }
             } catch (error) {
-                showToast('Something went wrong. Please try again.', 'error');
+                showToast(error.message || 'Something went wrong. Please try again.', 'error');
             }
         };
     }

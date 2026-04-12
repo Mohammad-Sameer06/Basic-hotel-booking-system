@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Grand Vista Hotel</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar scrolled">
+        <div class="container">
+            <div class="logo">Grand<span>Vista</span></div>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="http://localhost:4000/index.html">Home</a></li>
+                <li><a href="http://localhost:4000/rooms.html">Rooms</a></li>
+                <li><a href="http://localhost:4000/amenities.html">Amenities</a></li>
+                <li><button class="btn-primary" onclick="window.location.href='http://localhost:4000/rooms.html'">Book Now</button></li>
+                <li id="user-menu"></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <div class="container">
+            <h1>My Profile</h1>
+            <p>View your account details and stay statistics.</p>
+        </div>
+    </header>
+
+    <section class="profile-section">
+        <div class="container">
+            <div class="profile-card" id="profileCard">
+                <p>Loading your profile...</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p>&copy; 2026 Grand Vista Hotel & Resorts. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        function getApiBase() {
+            return 'http://localhost:4000';
+        }
+
+        async function readJsonResponse(response) {
+            const text = await response.text();
+            if (!text) return {};
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                throw new Error(text.slice(0, 200) || 'Server returned an unexpected response');
+            }
+        }
+
+        function formatDate(value) {
+            if (!value) return '-';
+            return new Date(value).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function formatCurrency(value) {
+            return `₹${Number(value || 0).toLocaleString('en-IN')}`;
+        }
+
+        function getInitials(name) {
+            return String(name || 'Guest')
+                .split(' ')
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0].toUpperCase())
+                .join('');
+        }
+
+        function getStatusCounts(bookings) {
+            const counts = { pending: 0, confirmed: 0, cancelled: 0 };
+            bookings.forEach((booking) => {
+                if (counts[booking.status] !== undefined) {
+                    counts[booking.status] += 1;
+                }
+            });
+            return counts;
+        }
+
+        function getFavoriteRoom(bookings) {
+            if (!bookings.length) return 'No stays yet';
+
+            const roomMap = new Map();
+            bookings.forEach((booking) => {
+                const key = booking.roomName || 'Unknown Room';
+                roomMap.set(key, (roomMap.get(key) || 0) + 1);
+            });
+
+            return Array.from(roomMap.entries()).sort((a, b) => b[1] - a[1])[0][0];
+        }
+
+        function getUpcomingStay(bookings) {
+            const now = new Date();
+            const upcoming = bookings
+                .filter((booking) => new Date(booking.checkIn) >= now)
+                .sort((a, b) => new Date(a.checkIn) - new Date(b.checkIn));
+
+            return upcoming[0] || null;
+        }
+
+        function getRecentBookings(bookings) {
+            return bookings.slice(0, 3);
+        }
+
+        async function loadProfile() {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!user || !user.email) {
+                window.location.href = 'http://localhost:4000/login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${getApiBase()}/api/me`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-user-email': user.email
+                    }
+                });
+                const data = await readJsonResponse(response);
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load profile');
+                }
+
+                const historyResponse = await fetch(`${getApiBase()}/api/my-bookings`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-user-email': user.email
+                    }
+                });
+                const historyData = await readJsonResponse(historyResponse);
+                const bookings = historyResponse.ok && Array.isArray(historyData) ? historyData : [];
+
+                const statusCounts = getStatusCounts(bookings);
+                const favoriteRoom = getFavoriteRoom(bookings);
+                const upcomingStay = getUpcomingStay(bookings);
+                const recentBookings = getRecentBookings(bookings);
+
+                document.getElementById('profileCard').innerHTML = `
+                    <div class="profile-head">
+                        <div class="profile-identity">
+                            <div class="profile-avatar">${getInitials(data.name)}</div>
+                            <div>
+                                <h2>${data.name}</h2>
+                                <p>${data.email}</p>
+                            </div>
+                        </div>
+                        <div class="profile-head-actions">
+                            <a href="http://localhost:4000/bookings.html" class="btn-primary">View My Bookings</a>
+                        </div>
+                    </div>
+                    <div class="profile-grid">
+                        <article class="profile-metric">
+                            <h3>Role</h3>
+                            <p>${data.role}</p>
+                        </article>
+                        <article class="profile-metric">
+                            <h3>Joined</h3>
+                            <p>${formatDate(data.joinedAt)}</p>
+                        </article>
+                        <article class="profile-metric">
+                            <h3>Total Bookings</h3>
+                            <p>${data.totalBookings}</p>
+                        </article>
+                        <article class="profile-metric">
+                            <h3>Total Spent</h3>
+                            <p>${formatCurrency(data.totalSpent)}</p>
+                        </article>
+                    </div>
+                    <div class="profile-content-grid">
+                        <article class="profile-panel">
+                            <h3>Booking Overview</h3>
+                            <div class="profile-mini-grid">
+                                <div>
+                                    <span>Confirmed</span>
+                                    <strong>${statusCounts.confirmed}</strong>
+                                </div>
+                                <div>
+                                    <span>Pending</span>
+                                    <strong>${statusCounts.pending}</strong>
+                                </div>
+                                <div>
+                                    <span>Cancelled</span>
+                                    <strong>${statusCounts.cancelled}</strong>
+                                </div>
+                            </div>
+                            <p class="profile-note">Favorite room: <strong>${favoriteRoom}</strong></p>
+                        </article>
+                        <article class="profile-panel">
+                            <h3>Upcoming Stay</h3>
+                            ${upcomingStay
+                                ? `<p class="profile-highlight">${upcomingStay.roomName}</p>
+                                   <p>${formatDate(upcomingStay.checkIn)} to ${formatDate(upcomingStay.checkOut)} (${upcomingStay.nights} nights)</p>
+                                   <p class="profile-note">Status: ${upcomingStay.status}</p>`
+                                : '<p class="profile-note">No upcoming stays. Plan your next getaway now.</p>'
+                            }
+                        </article>
+                    </div>
+                    <div class="profile-panel profile-recent">
+                        <h3>Recent Booking Activity</h3>
+                        ${recentBookings.length
+                            ? `<ul>${recentBookings.map((booking) => `
+                                <li>
+                                    <span><strong>${booking.roomName}</strong> • ${formatDate(booking.checkIn)} to ${formatDate(booking.checkOut)}</span>
+                                    <span>${formatCurrency(booking.totalPrice)} • ${booking.status}</span>
+                                </li>
+                            `).join('')}</ul>`
+                            : '<p class="profile-note">Your recent bookings will appear here.</p>'
+                        }
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('profileCard').innerHTML = `<p class="error-note">${error.message}</p>`;
+            }
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>
