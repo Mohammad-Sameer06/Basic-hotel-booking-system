@@ -6,20 +6,20 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Add CORS headers for API
+// Add CORS headers FIRST before other middleware
 app.use((req, res, next) => {
     res.header('Access-Control-Allow-Origin', '*');
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Accept');
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
     if (req.method === 'OPTIONS') {
         return res.sendStatus(200);
     }
     next();
 });
+
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Helper function to hash passwords (simple hashing)
 function hashPassword(password) {
@@ -49,9 +49,11 @@ function writeUsers(users) {
 // API to register
 app.post('/api/register', (req, res) => {
     try {
+        console.log('Register request received:', { email: req.body.email, name: req.body.name });
         const { name, email, password } = req.body;
 
         if (!name || !email || !password) {
+            console.log('Missing fields');
             return res.status(400).json({ error: 'Missing required fields' });
         }
 
@@ -91,9 +93,11 @@ app.post('/api/register', (req, res) => {
 // API to login
 app.post('/api/login', (req, res) => {
     try {
+        console.log('Login request received:', { email: req.body.email });
         const { email, password } = req.body;
 
         if (!email || !password) {
+            console.log('Missing email or password');
             return res.status(400).json({ error: 'Missing email or password' });
         }
 
@@ -163,7 +167,7 @@ app.use((err, req, res, next) => {
     res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
     console.log(`API endpoints:`);
     console.log(`  - POST /api/register - Create account`);
@@ -171,3 +175,10 @@ app.listen(PORT, () => {
     console.log(`  - GET /api/rooms - Get all rooms`);
     console.log(`  - POST /api/book - Create booking`);
 });
+
+server.on('error', (error) => {
+    console.error('Failed to start server:', error.message);
+});
+
+// Keep the process attached in environments where the terminal can otherwise close early.
+process.stdin.resume();

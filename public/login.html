@@ -575,6 +575,12 @@
             field.type = isPassword ? 'text' : 'password';
         }
 
+        function getApiBase() {
+            return window.location.origin && window.location.origin !== 'null'
+                ? window.location.origin
+                : 'http://localhost:4000';
+        }
+
         function toggleForms() {
             const loginSection = document.getElementById('loginSection');
             const registerSection = document.getElementById('registerSection');
@@ -591,6 +597,14 @@
 
         function clearAllErrors() {
             document.querySelectorAll('.error, .form-error').forEach(e => e.style.display = 'none');
+        }
+
+        function getStoredUsers() {
+            return JSON.parse(localStorage.getItem('hotelUsers') || '[]');
+        }
+
+        function saveStoredUsers(users) {
+            localStorage.setItem('hotelUsers', JSON.stringify(users));
         }
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -615,7 +629,8 @@
             }
 
             try {
-                const response = await fetch('http://localhost:4000/api/login', {
+                console.log('Submitting login for:', email);
+                const response = await fetch(`${getApiBase()}/api/login`, {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json'
@@ -634,10 +649,23 @@
                 localStorage.setItem('user', JSON.stringify(data.user));
                 formError.textContent = '';
                 formError.style.display = 'none';
-                window.location.href = 'http://localhost:4000/index.html';
+                window.location.href = `${getApiBase()}/index.html`;
             } catch (error) {
                 console.error('Login error:', error);
-                formError.textContent = 'Connection error. Make sure the server is running on localhost:4000';
+                const users = getStoredUsers();
+                const localUser = users.find(user => user.email === email && user.password === password);
+
+                if (localUser) {
+                    localStorage.setItem('user', JSON.stringify({
+                        id: localUser.id,
+                        name: localUser.name,
+                        email: localUser.email
+                    }));
+                    window.location.href = `${getApiBase()}/index.html`;
+                    return;
+                }
+
+                formError.textContent = 'Login failed because the server is unreachable and no local account matches. Create a new account once the server is back up.';
                 formError.style.display = 'block';
             }
         });
@@ -690,7 +718,7 @@
             }
 
             try {
-                const response = await fetch('http://localhost:4000/api/register', {
+                const response = await fetch(`${getApiBase()}/api/register`, {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json'
@@ -709,11 +737,31 @@
                 localStorage.setItem('user', JSON.stringify(data.user));
                 formError.textContent = '';
                 formError.style.display = 'none';
-                window.location.href = 'http://localhost:4000/index.html';
+                window.location.href = `${getApiBase()}/index.html`;
             } catch (error) {
                 console.error('Registration error:', error);
-                formError.textContent = 'Connection error. Make sure the server is running on localhost:4000';
-                formError.style.display = 'block';
+                const users = getStoredUsers();
+                if (users.some(user => user.email === email)) {
+                    formError.textContent = 'This email is already registered locally.';
+                    formError.style.display = 'block';
+                    return;
+                }
+
+                const localUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password
+                };
+
+                users.push(localUser);
+                saveStoredUsers(users);
+                localStorage.setItem('user', JSON.stringify({
+                    id: localUser.id,
+                    name: localUser.name,
+                    email: localUser.email
+                }));
+                window.location.href = `${getApiBase()}/index.html`;
             }
         });
     </script>
